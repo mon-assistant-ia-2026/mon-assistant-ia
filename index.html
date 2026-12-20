@@ -1,282 +1,159 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mon Assistant IA</title>
-
+<title>Mon École Génie</title>
 <style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f5f6fa;
-    color: #222;
-}
-
-header {
-    background: white;
-    padding: 18px;
-    font-size: 23px;
-    font-weight: bold;
-    border-bottom: 1px solid #ddd;
-}
-
-header span {
-    color: #4285f4;
-}
-
-#conversation {
-    height: calc(100vh - 170px);
-    overflow-y: auto;
-    padding: 25px;
-    max-width: 850px;
-    margin: auto;
-}
-
-.message {
-    padding: 14px 18px;
-    margin: 15px 0;
-    border-radius: 18px;
-    max-width: 80%;
-    line-height: 1.5;
-    white-space: pre-wrap;
-}
-
-.user {
-    background: #dce8ff;
-    margin-left: auto;
-}
-
-.bot {
-    background: white;
-    margin-right: auto;
-    border: 1px solid #e5e5e5;
-}
-
-#zone {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    background: #f5f6fa;
-    padding: 15px;
-}
-
-#formulaire {
-    display: flex;
-    max-width: 850px;
-    margin: auto;
-    gap: 10px;
-}
-
-input {
-    flex: 1;
-    padding: 16px;
-    border: 1px solid #ccc;
-    border-radius: 25px;
-    font-size: 16px;
-    outline: none;
-}
-
-button {
-    border: none;
-    background: #4285f4;
-    color: white;
-    padding: 15px 22px;
-    border-radius: 25px;
-    cursor: pointer;
-    font-size: 16px;
-}
-
-button:hover {
-    background: #2868ce;
-}
-
-#effacer {
-    margin: 10px;
-    padding: 8px 14px;
-    font-size: 13px;
-}
+:root{--blue:#3157d5;--purple:#7652c8;--ink:#202943;--muted:#667085;--bg:#f4f6fc;--white:#fff;--green:#16865b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#3157d5,#7652c8);color:white;padding:24px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+header h1{margin:0;font-size:25px}header p{margin:7px 0 0;opacity:.9}
+.score{background:#ffffff25;padding:12px 18px;border-radius:14px;font-weight:bold}
+main{max-width:1100px;margin:28px auto;padding:0 18px}
+.welcome{background:white;padding:24px;border-radius:20px;box-shadow:0 5px 20px #26345a0c;margin-bottom:22px}
+.welcome h2{margin-top:0}.welcome p{color:var(--muted);line-height:1.5}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.subject{border:0;text-align:left;background:white;padding:22px;border-radius:18px;cursor:pointer;box-shadow:0 5px 18px #26345a0c;transition:.2s;color:var(--ink)}
+.subject:hover{transform:translateY(-4px);box-shadow:0 10px 25px #26345a18}
+.subject .emoji{font-size:38px}.subject h3{margin:12px 0 7px}.subject p{color:var(--muted);margin:0;line-height:1.45}
+.panel{background:white;border-radius:20px;padding:24px;margin-top:22px;box-shadow:0 5px 20px #26345a0c}
+.hidden{display:none!important}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+button{font:inherit}.btn{border:0;border-radius:11px;background:var(--blue);color:white;padding:11px 17px;cursor:pointer;font-weight:bold}.btn.secondary{background:#edf0ff;color:var(--blue)}.btn:disabled{opacity:.5;cursor:not-allowed}
+select{padding:10px;border:1px solid #d9deea;border-radius:10px;background:white}
+.question{border:1px solid #e5e9f2;border-radius:15px;padding:18px;margin:16px 0}
+.question h3{font-size:17px;margin:0 0 13px}.answers{display:grid;gap:9px}
+.answer{display:flex;gap:10px;align-items:center;padding:11px;border:1px solid #e3e7f0;border-radius:10px;cursor:pointer}
+.answer:has(input:checked){border-color:var(--blue);background:#f1f3ff}
+.feedback{padding:15px;border-radius:12px;margin-top:15px;line-height:1.5}
+.good{background:#e8f7f0;color:#126444}.bad{background:#fff0ed;color:#a43d2c}
+.progress{height:10px;background:#e9edf5;border-radius:20px;overflow:hidden;margin:10px 0 18px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#3157d5,#7652c8);width:0}
+footer{text-align:center;color:var(--muted);padding:28px;font-size:13px}
+@media(max-width:600px){header{padding:20px}header h1{font-size:21px}.panel{padding:17px}.topline{align-items:flex-start}}
 </style>
 </head>
-
 <body>
-
 <header>
-    ✨ Mon <span>Assistant IA</span>
-    <button id="effacer" onclick="effacerChat()">Effacer</button>
+  <div><h1>🎓 Mon École Génie</h1><p>Apprendre, s'entraîner et progresser !</p></div>
+  <div class="score">⭐ Points : <span id="points">0</span></div>
 </header>
+<main>
+  <section class="welcome">
+    <h2>Bienvenue dans ton espace d'apprentissage !</h2>
+    <p>Choisis une matière et entraîne-toi avec des quiz. À la fin, clique sur « Corriger » pour découvrir ton résultat et les explications.</p>
+    <strong>Niveau : CE3 / 3e année primaire</strong>
+  </section>
 
-<div id="conversation">
-    <div class="message bot">
-        Bonjour ! 👋 Je suis ton assistant.
-        Comment puis-je t'aider aujourd'hui ?
+  <section id="home">
+    <h2>📚 Choisis une matière</h2>
+    <div class="subjects">
+      <button class="subject" onclick="openSubject('svt')"><span class="emoji">🔬</span><h3>SVT</h3><p>Le vivant, le corps humain, les plantes et l'environnement.</p></button>
+      <button class="subject" onclick="openSubject('math')"><span class="emoji">🔢</span><h3>Mathématiques</h3><p>Calcul, nombres, problèmes et géométrie.</p></button>
+      <button class="subject" onclick="openSubject('fr')"><span class="emoji">📚</span><h3>Français</h3><p>Grammaire, conjugaison, vocabulaire et orthographe.</p></button>
     </div>
-</div>
+  </section>
 
-<div id="zone">
-    <form id="formulaire">
-        <input
-            id="question"
-            type="text"
-            placeholder="Écris ton message ici..."
-            autocomplete="off"
-            required
-        >
-        <button type="submit">Envoyer ➤</button>
-    </form>
-</div>
-
+  <section id="quizPanel" class="panel hidden">
+    <div class="topline">
+      <div><h2 id="subjectTitle" style="margin:0 0 6px"></h2><span id="quizDescription" style="color:var(--muted)">Quiz d'entraînement</span></div>
+      <button class="btn secondary" onclick="goHome()">← Matières</button>
+    </div>
+    <div class="topline" style="margin-top:20px">
+      <label for="chapter">Choisir un thème :</label>
+      <select id="chapter" onchange="loadQuiz()">
+        <option value="all">Tous les thèmes</option>
+      </select>
+    </div>
+    <div class="progress"><span id="progressBar"></span></div>
+    <div id="questions"></div>
+    <div class="topline">
+      <button class="btn" onclick="correctQuiz()">✓ Corriger mes réponses</button>
+      <button class="btn secondary" onclick="loadQuiz()">↻ Recommencer</button>
+    </div>
+    <div id="result" class="hidden"></div>
+  </section>
+</main>
+<footer>Mon École Génie · Apprendre à son rythme</footer>
 <script>
-
-// TROUVER LES ÉLÉMENTS
-const conversation = document.getElementById("conversation");
-const question = document.getElementById("question");
-const formulaire = document.getElementById("formulaire");
-
-// AJOUTER UN MESSAGE
-function ajouterMessage(texte, classe) {
-    const message = document.createElement("div");
-
-    message.className = "message " + classe;
-    message.textContent = texte;
-
-    conversation.appendChild(message);
-    conversation.scrollTop = conversation.scrollHeight;
+const bank = {
+svt:[
+["Le corps humain","Quel organe nous permet de respirer ?","Les poumons",["L'estomac","Les poumons","Le cœur"],"Les poumons permettent à notre corps de prendre l'oxygène de l'air."],
+["Le corps humain","Quel organe fait circuler le sang ?","Le cœur",["Le cœur","Le cerveau","Les poumons"],"Le cœur pompe le sang dans le corps."],
+["Les plantes","De quoi une plante a-t-elle principalement besoin pour grandir ?","D'eau, de lumière et d'air",["De bonbons","D'eau, de lumière et d'air","De jouets"],"Les plantes ont besoin d'eau, de lumière, d'air et de nutriments."],
+["Les plantes","Quelle partie de la plante absorbe l'eau du sol ?","Les racines",["Les fleurs","Les feuilles","Les racines"],"Les racines absorbent l'eau et les sels minéraux du sol."],
+["Les animaux","Lequel de ces animaux est un mammifère ?","Le dauphin",["La sardine","Le dauphin","La grenouille"],"Le dauphin est un mammifère : il respire avec des poumons et allaite ses petits."],
+["Les animaux","Comment appelle-t-on l'endroit où vit un animal ?","Son habitat",["Son habitat","Son repas","Sa couleur"],"L'habitat est le lieu de vie d'un être vivant."],
+["Les cinq sens","Quel sens utilise-t-on avec les oreilles ?","L'ouïe",["La vue","L'odorat","L'ouïe"],"Les oreilles servent à entendre les sons."],
+["L'environnement","Quel geste aide à protéger la nature ?","Trier les déchets",["Jeter les déchets par terre","Trier les déchets","Gaspiller l'eau"],"Le tri aide à recycler certains matériaux et à réduire les déchets."],
+["L'eau","Comment appelle-t-on l'eau sous forme de glace ?","L'état solide",["L'état gazeux","L'état solide","L'état liquide"],"La glace est de l'eau à l'état solide."],
+["L'hygiène","Quand faut-il se laver les mains ?","Avant de manger et après les toilettes",["Jamais","Avant de manger et après les toilettes","Une fois par mois"],"Se laver les mains aide à limiter la propagation des microbes."]
+],
+math:[
+["Addition","Combien font 245 + 132 ?","377",["367","377","387"],"245 + 132 = 377."],
+["Soustraction","Combien font 500 − 175 ?","325",["325","335","425"],"500 − 175 = 325."],
+["Multiplication","Combien font 7 × 6 ?","42",["36","42","48"],"7 groupes de 6 font 42."],
+["Division","Combien font 24 ÷ 4 ?","6",["4","6","8"],"24 partagé en 4 parts égales donne 6."],
+["Nombres","Quel nombre vient juste après 999 ?","1000",["990","999","1000"],"Après 999 vient 1000."],
+["Géométrie","Combien de côtés possède un triangle ?","3",["3","4","5"],"Un triangle possède trois côtés."],
+["Mesures","Combien y a-t-il de centimètres dans un mètre ?","100",["10","100","1000"],"1 mètre = 100 centimètres."],
+["Problèmes","Lina a 12 billes et en reçoit 8. Combien en a-t-elle ?","20",["18","20","22"],"12 + 8 = 20 billes."],
+["Multiplication","Combien font 9 × 5 ?","45",["40","45","54"],"9 × 5 = 45."],
+["Fractions","Une pizza est partagée en 2 parts égales. Une part représente…","La moitié",["Le quart","La moitié","Le tout"],"Une part sur deux représente la moitié."]
+],
+fr:[
+["Grammaire","Dans « Le chat dort », quel est le verbe ?","dort",["Le","chat","dort"],"« Dort » indique l'action : c'est le verbe."],
+["Grammaire","Quel est le pluriel de « un cheval » ?","des chevaux",["des chevals","des chevaux","des cheval"],"Le pluriel de cheval est chevaux."],
+["Conjugaison","Complète : Nous ___ à l'école.","allons",["allez","vais","allons"],"Avec « nous », le verbe aller au présent devient « nous allons »."],
+["Conjugaison","Complète : Je ___ un livre.","lis",["lit","lis","lisez"],"Au présent, on dit « je lis »."],
+["Vocabulaire","Quel est le contraire de « grand » ?","petit",["haut","petit","long"],"Le contraire de grand est petit."],
+["Orthographe","Quel mot est correctement écrit ?","maison",["méson","maison","maisson"],"Le mot s'écrit maison."],
+["Grammaire","Quel mot est un nom dans « La petite fille chante » ?","fille",["petite","chante","fille"],"« Fille » est un nom qui désigne une personne."],
+["Ponctuation","Quel signe met-on à la fin d'une question ?","?",[".","?","!"],"Une question se termine par un point d'interrogation."],
+["Adjectif","Dans « un joli jardin », quel est l'adjectif ?","joli",["un","joli","jardin"],"« Joli » donne une précision sur le nom jardin."],
+["Compréhension","Dans « Sami mange une pomme », que mange Sami ?","Une pomme",["Une poire","Une pomme","Du pain"],"La phrase indique que Sami mange une pomme."]
+]
+};
+const titles={svt:"🔬 SVT",math:"🔢 Mathématiques",fr:"📚 Français"};
+let current="svt", activeQuestions=[], totalPoints=Number(localStorage.getItem("schoolPoints")||0);
+document.getElementById("points").textContent=totalPoints;
+function openSubject(key){
+ current=key;document.getElementById("home").classList.add("hidden");document.getElementById("quizPanel").classList.remove("hidden");
+ document.getElementById("subjectTitle").textContent=titles[key];
+ const select=document.getElementById("chapter");select.innerHTML='<option value="all">Tous les thèmes</option>';
+ [...new Set(bank[key].map(q=>q[0]))].forEach(ch=>{let o=document.createElement("option");o.value=ch;o.textContent=ch;select.appendChild(o)});
+ loadQuiz();window.scrollTo({top:0,behavior:"smooth"});
 }
-
-// CALCULER UNE OPÉRATION SIMPLE
-function calculer(texte) {
-    const operation = texte.match(
-        /(-?\d+(?:[.,]\d+)?)\s*([+*/-])\s*(-?\d+(?:[.,]\d+)?)/
-    );
-
-    if (!operation) return null;
-
-    const a = Number(operation[1].replace(",", "."));
-    const b = Number(operation[3].replace(",", "."));
-    const signe = operation[2];
-
-    if (signe === "/" && b === 0) {
-        return "On ne peut pas diviser par zéro !";
-    }
-
-    let resultat;
-
-    if (signe === "+") resultat = a + b;
-    if (signe === "-") resultat = a - b;
-    if (signe === "*") resultat = a * b;
-    if (signe === "/") resultat = a / b;
-
-    return "Le résultat est : " + resultat;
+function goHome(){document.getElementById("quizPanel").classList.add("hidden");document.getElementById("home").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})}
+function loadQuiz(){
+ const chapter=document.getElementById("chapter").value;
+ activeQuestions=bank[current].filter(q=>chapter==="all"||q[0]===chapter);
+ const container=document.getElementById("questions");container.innerHTML="";
+ document.getElementById("result").classList.add("hidden");
+ activeQuestions.forEach((q,i)=>{
+  const div=document.createElement("div");div.className="question";
+  const h=document.createElement("h3");h.textContent=(i+1)+". "+q[1];div.appendChild(h);
+  const answers=document.createElement("div");answers.className="answers";
+  q[3].forEach((a,j)=>{const label=document.createElement("label");label.className="answer";const input=document.createElement("input");input.type="radio";input.name="q"+i;input.value=a;const span=document.createElement("span");span.textContent=a;label.append(input,span);answers.appendChild(label)});
+  div.appendChild(answers);container.appendChild(div);
+ });
+ document.getElementById("progressBar").style.width="0%";
 }
-
-// CERVEAU DE L'ASSISTANT
-function repondre(message) {
-
-    const texte = message.toLowerCase().trim();
-
-    // SALUTATIONS
-    if (
-        texte.includes("bonjour") ||
-        texte.includes("salut") ||
-        texte.includes("coucou")
-    ) {
-        return "Bonjour ! 😊 Que veux-tu faire aujourd'hui ?";
-    }
-
-    // NOM
-    if (texte.includes("ton nom") || texte.includes("tu t'appelles")) {
-        return "Je m'appelle Mon Assistant IA ! 🤖";
-    }
-
-    // COMMENT ÇA VA
-    if (texte.includes("ça va") || texte.includes("comment vas-tu")) {
-        return "Je vais très bien, merci ! Et toi ? 😊";
-    }
-
-    // MERCI
-    if (texte.includes("merci")) {
-        return "Avec plaisir ! Je suis là pour t'aider. 😄";
-    }
-
-    // IDENTITÉ
-    if (texte.includes("qui es-tu")) {
-        return "Je suis ton assistant virtuel. Je peux discuter et répondre à quelques questions !";
-    }
-
-    // MATHÉMATIQUES
-    if (
-        /\d+\s*[+*/-]\s*\d+/.test(texte)
-    ) {
-        return calculer(texte);
-    }
-
-    // HEURE
-    if (texte.includes("heure")) {
-        return "Il est " + new Date().toLocaleTimeString("fr-FR") + ".";
-    }
-
-    // DATE
-    if (texte.includes("date") || texte.includes("quel jour")) {
-        return "Nous sommes le " +
-            new Date().toLocaleDateString("fr-FR") + ".";
-    }
-
-    // BLAGUE
-    if (texte.includes("blague") || texte.includes("rigole")) {
-        return "Pourquoi les plongeurs plongent-ils toujours en arrière ? Parce que sinon ils tombent dans le bateau ! 😂";
-    }
-
-    // AIDE
-    if (texte.includes("aide") || texte.includes("help")) {
-        return "Je peux discuter, faire des petits calculs, donner l'heure et raconter une blague. Essaie !";
-    }
-
-    // ANGLAIS
-    if (texte.includes("anglais")) {
-        return "Hello signifie Bonjour en anglais ! 🇬🇧";
-    }
-
-    // RÉPONSE PAR DÉFAUT
-    return "C'est intéressant ! Peux-tu me donner un peu plus de détails pour que je puisse mieux te répondre ? 😊";
+function correctQuiz(){
+ let score=0,answered=0;const cards=document.querySelectorAll(".question");
+ activeQuestions.forEach((q,i)=>{
+  const chosen=document.querySelector('input[name="q'+i+'"]:checked');
+  if(chosen)answered++;
+  const ok=chosen&&chosen.value===q[2];if(ok)score++;
+  const old=cards[i].querySelector(".feedback");if(old)old.remove();
+  const fb=document.createElement("div");fb.className="feedback "+(ok?"good":"bad");
+  fb.textContent=(ok?"✓ Bonne réponse ! ":"✗ Réponse correcte : "+q[2]+". ")+q[4];cards[i].appendChild(fb);
+ });
+ const points=score*10;totalPoints+=points;localStorage.setItem("schoolPoints",totalPoints);document.getElementById("points").textContent=totalPoints;
+ document.getElementById("progressBar").style.width=(score/activeQuestions.length*100)+"%";
+ const result=document.getElementById("result");result.className="feedback "+(score===activeQuestions.length?"good":"bad");
+ result.innerHTML="<strong>Résultat : "+score+" / "+activeQuestions.length+"</strong><br>Réponses données : "+answered+" / "+activeQuestions.length+"<br>Points gagnés : "+points+" ⭐";
+ result.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-
-// ENVOYER LE MESSAGE
-formulaire.addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const message = question.value.trim();
-
-    if (message === "") return;
-
-    ajouterMessage(message, "user");
-
-    question.value = "";
-
-    const reponse = repondre(message);
-
-    setTimeout(function() {
-        ajouterMessage(reponse, "bot");
-    }, 400);
-});
-
-// EFFACER LA DISCUSSION
-function effacerChat() {
-    conversation.innerHTML = "";
-
-    ajouterMessage(
-        "Bonjour ! 👋 Je suis ton assistant. Comment puis-je t'aider ?",
-        "bot"
-    );
-}
-
 </script>
-
 </body>
 </html>
